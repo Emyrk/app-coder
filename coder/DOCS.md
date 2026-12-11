@@ -86,6 +86,47 @@ The app always sets these values, and `env_vars` cannot override them:
 `CODER_ACCESS_URL`, `CODER_PG_CONNECTION_URL`, `CODER_HTTP_ADDRESS`,
 `CODER_PROVISIONER_DAEMONS`, `CODER_CACHE_DIRECTORY`, and `CODER_CONFIG_DIR`.
 
+## Show Coder in the Home Assistant sidebar
+
+Use a [Webpage dashboard](https://www.home-assistant.io/dashboards/dashboards/#webpage-dashboard)
+with the HTTPS `access_url` from step 2. This embeds Coder directly, not through
+Home Assistant ingress. Coder uses root-relative API paths, so enabling ingress
+alone does not make its dashboard work under Home Assistant's ingress prefix.
+
+1. Allow your Home Assistant origin to embed Coder. In this app's configuration,
+   append the following entry to `env_vars`, keeping any existing entries:
+
+   ```yaml
+   env_vars:
+     - name: CODER_ADDITIONAL_CSP_POLICY
+       value: "frame-ancestors 'self' https://homeassistant.example.com"
+   ```
+
+   Replace `https://homeassistant.example.com` with the exact origin you use to
+   open Home Assistant: scheme, hostname, and port if non-default, without a
+   path. For example, `http://homeassistant.local:8123`. If you use multiple
+   origins, list them separated by spaces in the same value. If you already set
+   `CODER_ADDITIONAL_CSP_POLICY`, merge this directive into that setting instead
+   of adding a duplicate environment variable. Do not use `*`, which would let
+   arbitrary sites embed your Coder dashboard.
+1. Save the app configuration and restart Coder.
+1. In Home Assistant, open **Settings** > **Dashboards** and select
+   **Add dashboard** > **Webpage**.
+1. Enter your Coder HTTPS `access_url`, name the dashboard **Coder**, and enable
+   **Show in sidebar**. Use `mdi:console` as the icon if desired.
+1. Open **Coder** in the sidebar and sign in with your Coder account.
+
+The browser or companion-app device must be connected to your tailnet and able
+to reach the Coder URL. Home Assistant does not proxy this connection or sign
+you into Coder. Keep the Coder URL on HTTPS, especially when Home Assistant
+also uses HTTPS, to avoid mixed-content blocking.
+
+If the embedded dashboard cannot retain your login, check the browser's
+third-party cookie restrictions. Opening Coder directly in a separate tab is
+the fallback. External identity providers may also refuse to display their
+login pages inside a frame. Do not disable browser security protections or
+broaden the embedding policy to work around this.
+
 ## 4. Connect external provisioners
 
 On a machine in your tailnet with the `coder` CLI and the tools your templates

@@ -1,6 +1,6 @@
 ---
 name: Coder
-version: 2.37.5
+version: 2.39.6
 slug: coder
 description: Self-hosted Coder control plane (coderd) for external provisioners
 url: https://github.com/Emyrk/app-coder

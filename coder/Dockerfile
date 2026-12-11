@@ -1,6 +1,6 @@
 # Keep the tag in sync with "version" in config.yaml. Home Assistant only
 # offers an update when that version changes.
-FROM ghcr.io/coder/coder:v2.37.5
+FROM ghcr.io/coder/coder:v2.39.6
 
 USER root
 RUN apk add --no-cache jq su-exec
